@@ -1,0 +1,26 @@
+[
+  {
+    "id": "D1",
+    "text": "The Node.js process was terminated after exceeding the memory limit."
+  },
+  {
+    "id": "D2",
+    "text": "The application failed to authenticate with the database."
+  },
+  {
+    "id": "D3",
+    "text": "The deployment was delayed by a failing integration test."
+  },
+  {
+    "id": "D4",
+    "text": "The Node.js process became unresponsive after exhausting the database connection pool."
+  },
+  {
+    "id": "D5",
+    "text": "The database connection timed out despite successful authentication."
+  },
+  {
+    "id": "D6",
+    "text": "The deployment was delayed because the build server was unavailable."
+  }
+]

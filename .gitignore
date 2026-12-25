@@ -1,0 +1,17 @@
+
+# Dependencies and build output
+node_modules/
+dist/
+
+# Generated QVAC data and indexes
+.qvac/
+data/index.json
+data/*.qvi
+data/bench/
+*.gguf
+
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+*.log
