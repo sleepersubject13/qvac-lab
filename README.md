@@ -2,7 +2,57 @@
 
 I started this repository to get a better understanding of local AI inference using Tether's QVAC SDK. What began as a few experiments with small language models has gradually turned into a working local RAG pipeline.
 
-I'm working towards an offline technical investigator that can search engineering documentation, logs and incident reports without sending any of that information to a remote inference service.
+## Offline investigator CLI
+
+Investigate a synthetic checkout outage. Two charges settled for order 17.
+Can you find the differing keys in the gateway log, then locate the retry bug?
+
+```bash
+# Node 24.13+ or Node 26, from the project root
+npm ci
+npm test
+npm run typecheck
+npm run investigate -- index examples/checkout
+npm run investigate -- search "Where is the idempotency key generated?"
+npm run investigate -- ask "Why might order 17 have been charged twice?"
+QVAC_JSON=1 node src/investigate.ts ask "What happened after the 504?"
+```
+
+The first index needs EmbeddingGemma and the first answer needs Qwen.
+Allow network access to download both, then retry with the network disconnected
+to check your local cache. The CLI uses CPU inference and loads one model at a time.
+The original experiments below remain independent.
+
+### How to review the answer
+
+Compare each bracketed number with the matching excerpt and its inclusive,
+one-based source lines. Paths are relative to the last indexed directory.
+Look for keys A and B in gateway.txt and a fresh UUID per call in client.ts.
+Try an unrelated question such as "Who approved the release?" to check for
+unsupported claims. Citations are checked for presence and range only.
+A valid number cannot guarantee a true claim. Search always returns up to
+three nearest passages, even for a weak match. Scores are cosine similarities.
+
+### Scope and trade-offs
+
+- Point index at a small, trusted, curated directory. It reads UTF-8 md, txt,
+  log, ts, tsx, js, jsx, py, cpp and dart files. It skips hidden entries,
+  symlinks, common build folders and files containing NUL bytes. This is
+  not secret detection. Use synthetic or public data.
+- Paragraphs split at blank lines and at 384 UTF-8 bytes to budget space
+  for three excerpts within a 2048-token context. Long lines can span
+  multiple passages. Byte limits are conservative estimates, not token counts.
+- Limits are 512 KiB per file, 4 MiB total and 5,000 passages. Reindex
+  after edits. Each successful index replaces the previous snapshot in
+  .qvac/investigator.sqlite. Text and vectors are stored unencrypted.
+  The database is ignored by Git. Queries do not reread the original files.
+- Embeddings are normalized once. A linear scan of SQLite JSON vectors keeps
+  ranking inspectable at this scale. The TurboVec experiments below explore
+  alternatives for larger collections. Ctrl+C requests cancellation between
+  model operations. An active download or generation may finish first.
+- npm test runs without model downloads. Its CLI integration test simulates
+  the SDK. Use the commands above to check real model behavior.
+
 
 ## What I've implemented so far
 
@@ -44,7 +94,3 @@ node src/benchmark-storage.ts
 ```
 
 The incident reports are synthetic examples. Models may need to be downloaded on the first run, but inference runs locally. Generated indexes are intentionally not committed.
-
-## Next steps
-
-I'm currently working on document ingestion, chunking and preserving source references through the retrieval pipeline. The project is still experimental, and there is more work to be done on evaluating the reliability of generated answers.

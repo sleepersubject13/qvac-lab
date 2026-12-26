@@ -7,9 +7,10 @@
   "type": "module",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --test test/*.test.ts",
     "chat": "node src/chat.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "investigate": "node src/investigate.ts"
   },
   "dependencies": {
     "@qvac/sdk": "0.27.0"
