@@ -95,6 +95,42 @@ node src/benchmark-storage.ts
 
 The incident reports are synthetic examples. Models may need to be downloaded on the first run, but inference runs locally. Generated indexes are intentionally not committed.
 
+## Reproduce the evaluation
+
+I ran ten synthetic questions on an AMD Ryzen 7 5825U (CPU only) under WSL
+with Node.js 26.13.1 and `@qvac/sdk@0.27.0`. EmbeddingGemma 300M Q4_0
+retrieves passages and Qwen3 600M Q4 generates answers.
+
+```bash
+npm ci
+npm run evaluate
+npm run evaluate -- --answers
+```
+
+The evaluator copies the checkout example into a temporary directory and
+adds a database outage. Eight questions have expected evidence. Two ask for
+missing details (the release approver and the payment amount). The first run
+writes `.qvac/evaluation-search.json` and the second writes `.qvac/evaluation-ask.json`.
+
+| Metric | Result |
+| --- | ---: |
+| Hit@1 | 87.5% |
+| Hit@3 | 100% |
+| MRR@3 | 0.9375 |
+| All Evidence@3 | 100% |
+| Citation rate | 100% |
+| Relevant citation rate | 87.5% |
+| Explicit abstention | 0% (0/2) |
+
+Retrieval and citation rates cover the eight answerable questions. All
+expected passages appeared in the top three. Seven answers cited only
+expected passages. Neither missing-detail question got an explicit
+`Unknown`. This small synthetic baseline does not measure production accuracy.
+
+Mean retrieval time across all ten questions was 22.11 seconds in the
+retrieval-only run and 40.46 seconds in the full run. Both timings include
+loading and unloading the embedding model per query and exclude generation.
+
 ### Observed failure cases
 
 Manual inspection identified three notable generation failures:
@@ -112,3 +148,10 @@ producing valid citation identifiers do not guarantee factual accuracy.
 Planned improvements include evidence sufficiency assessment,
 structured generation, quotation verification and model comparisons.
 
+## License
+
+Copyright 2026 Jimkelly Nzioka.
+
+The original code in this repository is licensed under the
+[Apache License 2.0](LICENSE). QVAC, model weights and third-party
+dependencies remain subject to their respective licenses.
