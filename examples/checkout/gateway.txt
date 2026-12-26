@@ -1,0 +1,4 @@
+10:04:01 POST /checkout order=17 key=A status=504
+10:04:08 POST /checkout order=17 key=B status=200
+10:04:13 provider webhook order=17 key=A status=settled
+10:04:20 provider webhook order=17 key=B status=settled
