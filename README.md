@@ -94,3 +94,21 @@ node src/benchmark-storage.ts
 ```
 
 The incident reports are synthetic examples. Models may need to be downloaded on the first run, but inference runs locally. Generated indexes are intentionally not committed.
+
+### Observed failure cases
+
+Manual inspection identified three notable generation failures:
+
+- The model confused the recommended idempotency mitigation with
+  the actual source implementation.
+- The model cited an unrelated database incident when asked who
+  approved a release.
+- The model returned transaction metadata instead of acknowledging
+  that a payment amount was unavailable.
+
+These cases demonstrate that retrieving relevant passages and
+producing valid citation identifiers do not guarantee factual accuracy.
+
+Planned improvements include evidence sufficiency assessment,
+structured generation, quotation verification and model comparisons.
+
